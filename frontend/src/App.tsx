@@ -18,6 +18,8 @@ import {
   Settings,
   ShieldCheck,
   ChevronDown,
+  FileText,
+  Moon,
 } from "lucide-react";
 
 import {
@@ -26,6 +28,7 @@ import {
   getEnergy,
   getMeasurements,
   getAlerts,
+  getCurrentProfile,
 } from "./Api";
 
 import "./App.css";
@@ -36,6 +39,7 @@ import type {
   EnergyRow,
   Measurement,
   Alert,
+  UserRole,
 } from "./types";
 
 import Dashboard from "./pages/Dashboard";
@@ -44,6 +48,7 @@ import Devices from "./pages/Devices";
 import Measurements from "./pages/Measurements";
 import Alerts from "./pages/Alerts";
 import EnergyAnalytics from "./pages/EnergyAnalytics";
+import Reports from "./pages/Reports";
 
 const navigation = [
   { label: "Dashboard", icon: LayoutDashboard },
@@ -51,6 +56,7 @@ const navigation = [
   { label: "Dispozitive", icon: Cpu },
   { label: "Măsurători", icon: Activity },
   { label: "Alerte", icon: Bell },
+  { label: "Rapoarte", icon: FileText },
 ];
 
 function getInitials(fullName: string, email = ""): string {
@@ -73,11 +79,15 @@ function App() {
   const [initials, setInitials] = useState("GE");
   const [profileOpen, setProfileOpen] = useState(false);
   const [accountPage, setAccountPage] = useState("");
+  const [darkMode, setDarkMode] = useState(() =>
+    window.localStorage.getItem("theme") !== "light"
+  );
 
   const [userInfo, setUserInfo] = useState({
     name: "",
     email: "",
   });
+  const [userRole, setUserRole] = useState<UserRole>("user");
 
   const [locations, setLocations] = useState<Location[]>([]);
   const [devices, setDevices] = useState<Device[]>([]);
@@ -91,6 +101,11 @@ function App() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("light-mode", !darkMode);
+    window.localStorage.setItem("theme", darkMode ? "dark" : "light");
+  }, [darkMode]);
 
   // UTILIZATOR AUTENTIFICAT
   useEffect(() => {
@@ -152,6 +167,37 @@ function App() {
           updateUserInfo(session?.user || null);
         }
       );
+
+    return () => {
+      mounted = false;
+      listener.subscription.unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    let mounted = true;
+
+    const loadRole = async () => {
+      try {
+        const profile = await getCurrentProfile();
+        if (mounted) setUserRole(profile.role);
+      } catch (error) {
+        console.error("Eroare la preluarea rolului:", error);
+        if (mounted) setUserRole("user");
+      }
+    };
+
+    void loadRole();
+
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        if (session) {
+          void loadRole();
+        } else if (mounted) {
+          setUserRole("user");
+        }
+      }
+    );
 
     return () => {
       mounted = false;
@@ -241,6 +287,7 @@ function App() {
     alerts,
     selectedLocation,
     onRefresh: refreshData,
+    role: userRole,
   };
 
   const renderPage = () => {
@@ -259,6 +306,9 @@ function App() {
 
       case "Alerte":
         return <Alerts {...pageProps} />;
+
+      case "Rapoarte":
+        return <Reports {...pageProps} />;
 
       case "Energy Analytics":
         return <EnergyAnalytics {...pageProps} />;
@@ -435,6 +485,9 @@ function App() {
                       <small>
                         {userInfo.email}
                       </small>
+                      <small>
+                        {userRole === "admin" ? "Administrator" : "Utilizator"}
+                      </small>
                     </div>
                   </div>
 
@@ -479,6 +532,20 @@ function App() {
                     <ShieldCheck size={18} />
                     <span>
                       Securitate
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="profile-dropdown-item theme-toggle"
+                    onClick={() => setDarkMode(value => !value)}
+                    role="switch"
+                    aria-checked={darkMode}
+                  >
+                    <Moon size={18} />
+                    <span>Dark mode</span>
+                    <span className={`theme-switch ${darkMode ? "is-on" : ""}`} aria-hidden="true">
+                      <span />
                     </span>
                   </button>
 
@@ -585,6 +652,11 @@ function App() {
                   <p>
                     <strong>Email:</strong>{" "}
                     {userInfo.email}
+                  </p>
+
+                  <p>
+                    <strong>Rol:</strong>{" "}
+                    {userRole === "admin" ? "Administrator" : "Utilizator"}
                   </p>
                 </div>
               )}

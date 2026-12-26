@@ -1,6 +1,6 @@
 
 import { useMemo, useState } from "react";
-import { Cpu, Search, Sun, Zap } from "lucide-react";
+import { Search, Sun, Zap } from "lucide-react";
 
 import type {
   Location,
@@ -8,7 +8,7 @@ import type {
   Measurement,
   EnergyRow,
   Alert,
-} from "../types";
+} from "../../types";
 
 type Props = {
   locations: Location[];

@@ -2,8 +2,8 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { Eye, EyeOff, Lock, Mail, UserRound, Zap } from "lucide-react";
-import { supabase } from "../lib/supabase";
-import "./Login.css";
+import { supabase } from "../../lib/supabase";
+import "../Login/Login.css";
 
 export default function Register() {
   const [name, setName] = useState("");
@@ -70,6 +70,7 @@ export default function Register() {
           <span className="auth-eyebrow">GET STARTED</span>
           <h1>Creează un cont</h1>
           <p>Înregistrează-te pentru a utiliza platforma Green Energy.</p>
+          <p>Conturile noi primesc rolul de utilizator.</p>
         </div>
 
         <form onSubmit={handleRegister} className="auth-form">

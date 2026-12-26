@@ -29,6 +29,7 @@ export type EnergyRow = {
 
 export type Alert = {
   id: number;
+  threshold_id: number;
   alert_at: string;
   consumption_date: string | null;
   message: string;
@@ -39,6 +40,7 @@ export type Alert = {
   } | null;
 };
 
+export type UserRole = "admin" | "user";
 
 export type Props = {
   locations: Location[];
@@ -48,6 +50,7 @@ export type Props = {
   alerts: Alert[];
   selectedLocation: string;
   onRefresh: () => Promise<void>;
+  role: UserRole;
 };
 
 

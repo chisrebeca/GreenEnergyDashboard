@@ -1,6 +1,5 @@
-import type { Props } from "../types";
-import { number, allowedLocation } from "../utils";
-import { Activity } from "lucide-react";
+import type { Props } from "../../types";
+import { number, allowedLocation } from "../../utils";
 import { Area, AreaChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 export default function EnergyAnalytics({ energy, selectedLocation }: Props) {
@@ -63,10 +62,10 @@ export default function EnergyAnalytics({ energy, selectedLocation }: Props) {
             {chartData.length ? (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={chartData}>
-                  <CartesianGrid stroke="#2a3049" vertical={false} />
-                  <XAxis dataKey="day" stroke="#8d96b3" fontSize={11} />
-                  <YAxis stroke="#8d96b3" fontSize={11} />
-                  <Tooltip />
+                  <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
+                  <XAxis dataKey="day" stroke="var(--chart-axis)" fontSize={11} />
+                  <YAxis stroke="var(--chart-axis)" fontSize={11} />
+                  <Tooltip contentStyle={{ background: "var(--tooltip-bg)", border: "1px solid var(--tooltip-border)", borderRadius: 10, color: "var(--tooltip-text)" }} />
                   <Legend />
                   <Area
                     dataKey="production"
